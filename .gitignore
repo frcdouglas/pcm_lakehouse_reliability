@@ -1,0 +1,44 @@
+# Ambientes Virtuais e Python
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Dados Brutos e Exportações Locais (Gerados via Script)
+data_generator/output/
+data/
+*.parquet
+_delta_log/
+metastore_db/
+spark-warehouse/
+derby.log
+
+# Databricks Asset Bundles & CLI
+.databricks/
+
+# Power BI Project (.pbip) - Ignorar caches binários e configurações locais de usuário
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix.tmp
+
+# Variáveis de Ambiente e Segredos
+.env
+.env.*
+!.env.example
+
+# Sistema Operacional e IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

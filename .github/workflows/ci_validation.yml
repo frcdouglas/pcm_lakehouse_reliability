@@ -1,0 +1,43 @@
+name: CI - Data Quality, SQL & Python Validation
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  validate_code_and_kpis:
+    name: Lint (Ruff & SQLFluff) + Unit Tests (Pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install project and CI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint Python code with Ruff
+        run: ruff check .
+
+      - name: Lint Databricks SQL scripts with SQLFluff
+        run: sqlfluff lint src/
+
+      - name: Run Reliability KPI & Medallion Contract Tests
+        run: pytest

@@ -1,0 +1,73 @@
+name: CD - Deploy Medallion Pipeline to Databricks
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "data_generator/**"
+      - "databricks.yml"
+      - ".github/workflows/cd_deploy.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Ambiente de destino do Databricks Asset Bundle"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - prod
+
+permissions:
+  contents: read
+
+jobs:
+  quality_gate:
+    name: Pre-Deploy Quality Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies and run validations
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          ruff check .
+          sqlfluff lint src/
+          pytest
+
+  deploy_bundle:
+    name: Deploy Databricks Asset Bundle
+    needs: quality_gate
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      BUNDLE_VAR_sql_warehouse_id: ${{ secrets.BUNDLE_VAR_sql_warehouse_id }}
+      TARGET_ENV: ${{ inputs.target || 'dev' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Validate and Deploy Bundle to Databricks Workspace
+        run: |
+          if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_TOKEN" ]; then
+            echo "::notice::Secrets DATABRICKS_HOST / DATABRICKS_TOKEN não configurados. Pulando deploy remoto."
+            exit 0
+          fi
+          databricks bundle validate -t "$TARGET_ENV"
+          databricks bundle deploy -t "$TARGET_ENV"

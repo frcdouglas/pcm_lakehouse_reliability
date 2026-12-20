@@ -1,0 +1,94 @@
+# =============================================================================
+# Databricks Asset Bundle (DAB) - Plataforma Integrada de Confiabilidade (PCM)
+# Compatível com Databricks Free Edition (Serverless Compute + Unity Catalog)
+#
+# Comandos principais (Databricks CLI v0.218+):
+#   databricks bundle validate -t dev
+#   databricks bundle deploy -t dev
+#   databricks bundle run pcm_medallion_pipeline -t dev
+# =============================================================================
+
+bundle:
+  name: pcm_lakehouse_reliability
+
+variables:
+  catalog:
+    description: "Catálogo do Unity Catalog (padrão 'workspace' no Databricks Free Edition)"
+    default: "workspace"
+  volume_name:
+    description: "Volume no schema bronze que recebe os arquivos brutos CSV/JSONL"
+    default: "raw_landing"
+  sql_warehouse_id:
+    description: "ID do Serverless SQL Warehouse (SQL Warehouses -> Connection details)"
+    default: "dcfade4b26faf88d"
+
+resources:
+  jobs:
+    pcm_medallion_pipeline:
+      name: "[${bundle.target}] PCM Lakehouse - Medallion Pipeline (Bronze -> Silver -> Gold)"
+      description: >-
+        Pipeline incremental idempotente de Engenharia de Manutenção e Confiabilidade:
+        Ingestão COPY INTO na Bronze, limpeza/Data Quality e MERGE (3 meses) na Silver,
+        e modelagem Star Schema na Gold para consumo no Power BI.
+      max_concurrent_runs: 1
+
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: "America/Sao_Paulo"
+        pause_status: PAUSED
+
+      tasks:
+        # 1. Camada Bronze (Serverless Notebook Compute nativo - sem necessidade de VM Cluster)
+        - task_key: ingest_bronze
+          description: "Ingestão incremental idempotente CSV/JSONL -> Delta via COPY INTO"
+          notebook_task:
+            notebook_path: ./src/bronze/01_ingest_bronze.py
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+              volume_name: ${var.volume_name}
+
+        # 2. Camada Silver (Serverless SQL Warehouse)
+        - task_key: transform_silver
+          description: "Deduplicação, Data Quality (Quarentena) e MERGE incremental (3 meses)"
+          depends_on:
+            - task_key: ingest_bronze
+          sql_task:
+            warehouse_id: ${var.sql_warehouse_id}
+            file:
+              path: ./src/silver/02_transform_silver.sql
+              source: WORKSPACE
+
+        # 3. Camada Gold (Serverless SQL Warehouse)
+        - task_key: model_gold
+          description: "Construção incremental do Star Schema e vw_backlog_semanal"
+          depends_on:
+            - task_key: transform_silver
+          sql_task:
+            warehouse_id: ${var.sql_warehouse_id}
+            file:
+              path: ./src/gold/03_model_gold.sql
+              source: WORKSPACE
+
+      tags:
+        domain: "maintenance-reliability"
+        project: "pcm-lakehouse"
+        architecture: "medallion"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-34a2ee01-3d4b.cloud.databricks.com
+    variables:
+      catalog: "workspace"
+      volume_name: "raw_landing"
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-34a2ee01-3d4b.cloud.databricks.com
+    variables:
+      catalog: "workspace"
+      volume_name: "raw_landing"
