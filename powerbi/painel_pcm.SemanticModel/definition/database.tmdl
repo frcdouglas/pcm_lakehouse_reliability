@@ -1,0 +1,4 @@
+/// Modelo Semântico Star Schema - Plataforma Integrada de Confiabilidade e Planejamento de Manutenção (PCM)
+database
+	compatibilityLevel: 1606
+

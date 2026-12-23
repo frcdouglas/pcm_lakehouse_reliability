@@ -1,0 +1,8 @@
+/// Acesso restrito aos ativos e ordens da Planta Norte - Britagem
+role Gerente_Planta_Norte
+	modelPermission: read
+
+	tablePermission dim_equipamento = [area_planta] = "Planta Norte - Britagem"
+
+	annotation PBI_Id = 98595213c4914aec81309e4d58d3ee9d
+

@@ -1,0 +1,120 @@
+/// Tabela Fato Detalhada de Apontamentos de Custos e Modos de Falha FMEA (Camada Gold)
+table fato_custos_manutencao
+	lineageTag: 909b084b-6c4a-4e5e-8529-46506d7681b5
+
+	column id_apontamento
+		dataType: string
+		isNullable: false
+		lineageTag: 6d63b86b-8413-4b11-8563-faccf18f0b1f
+		sourceColumn: id_apontamento
+
+	column id_om
+		dataType: string
+		isNullable: false
+		lineageTag: 0caedd9a-1335-4948-880a-150cb536c58e
+		sourceColumn: id_om
+
+	column sk_equipamento
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: 8ef288c2-da35-4937-9770-68923db6de91
+		summarizeBy: none
+		sourceColumn: sk_equipamento
+
+	column tag_equipamento
+		dataType: string
+		isHidden
+		lineageTag: d590e58f-085d-4d28-9e44-eaf6ffbe1dda
+		sourceColumn: tag_equipamento
+
+	column sk_data_abertura
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: c702e9af-f21d-493d-b43d-5e19aaffe29d
+		summarizeBy: none
+		sourceColumn: sk_data_abertura
+
+	column data_abertura_date
+		dataType: dateTime
+		isHidden
+		isNullable: false
+		formatString: dd/MM/yyyy
+		lineageTag: 7fd7b3f4-08a5-4695-a9d5-8a57b10866c9
+		summarizeBy: none
+		sourceColumn: data_abertura_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_manutencao
+		dataType: string
+		lineageTag: 858435b3-f9a2-4a10-a768-03d44633bcbb
+		sourceColumn: tipo_manutencao
+
+	column centro_custo
+		dataType: string
+		lineageTag: 090cc253-41e0-416f-b358-a06b45a1a21c
+		sourceColumn: centro_custo
+
+	column custo_mao_de_obra
+		dataType: double
+		formatString: R$ #,##0.00
+		lineageTag: cbd63c9e-6096-482c-a235-f3b3ce08f0e4
+		summarizeBy: sum
+		sourceColumn: custo_mao_de_obra
+
+		annotation SummarizationSetBy = Automatic
+
+	column custo_materiais_pecas
+		dataType: double
+		formatString: R$ #,##0.00
+		lineageTag: 7cc1d3d1-75c3-42bb-b738-fd5f8e8e28d1
+		summarizeBy: sum
+		sourceColumn: custo_materiais_pecas
+
+		annotation SummarizationSetBy = Automatic
+
+	column custo_total
+		dataType: double
+		formatString: R$ #,##0.00
+		lineageTag: 5ea72d1a-0c03-4fbe-9068-56492acf5afd
+		summarizeBy: sum
+		sourceColumn: custo_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column codigo_modo_falha
+		dataType: string
+		lineageTag: 00cae75d-d79f-4c5f-8a8e-4920361033bf
+		sourceColumn: codigo_modo_falha
+
+	column descricao_modo_falha
+		dataType: string
+		lineageTag: 736808ae-ed3f-4beb-bc1b-2bc32d0db3c3
+		sourceColumn: descricao_modo_falha
+
+	column categoria_falha
+		dataType: string
+		lineageTag: ee500007-4c09-4853-b8fa-406e39384c41
+		sourceColumn: categoria_falha
+
+	partition fato_custos_manutencao = m
+		mode: import
+		source =
+				let
+				    Fonte = if ModoFonteDados = "LOCAL_PARQUET" then
+				        Parquet.Document(File.Contents(LocalParquetFolder & "\fato_custos_manutencao.parquet"))
+				    else
+				        let
+				            Catalogos = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = DatabricksCatalog, Database = null, EnableAutomaticProxyDiscovery = "enabled"]),
+				            Cat = Catalogos{[Name = DatabricksCatalog, Kind = "Database"]}[Data],
+				            Sch = Cat{[Name = DatabricksSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "fato_custos_manutencao", Kind = "Table"]}[Data]
+				        in
+				            Tbl
+				in
+				    Fonte
+

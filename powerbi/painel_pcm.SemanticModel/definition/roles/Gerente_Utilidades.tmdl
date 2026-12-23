@@ -1,0 +1,8 @@
+/// Acesso restrito aos ativos e ordens de Utilidades Centrais
+role Gerente_Utilidades
+	modelPermission: read
+
+	tablePermission dim_equipamento = [area_planta] = "Utilidades Centrais"
+
+	annotation PBI_Id = bf3e5b79454a45a9933af4ebdc185f72
+

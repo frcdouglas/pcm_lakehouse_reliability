@@ -1,0 +1,142 @@
+/// Dimensão Calendário Corporativo (2025-2026) para Time Intelligence
+table dim_calendario
+	lineageTag: b6555106-b40c-4b84-b82c-a444f9392e30
+	dataCategory: Time
+
+	column sk_data
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: a9978367-856e-4e99-9874-dbd2584ce84a
+		summarizeBy: none
+		sourceColumn: sk_data
+
+	column data
+		dataType: dateTime
+		isUnique
+		isKey
+		isNullable: false
+		formatString: dd/MM/yyyy
+		lineageTag: f48b007e-4780-4a66-bd77-e5586a1f3645
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano
+		dataType: int64
+		isNullable: false
+		lineageTag: 9a1fa3b6-37b7-42f5-9ed8-f47248480aeb
+		summarizeBy: none
+		sourceColumn: ano
+
+	column trimestre_num
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: 56fdc174-8310-4b2f-a824-51e81d95ef25
+		summarizeBy: none
+		sourceColumn: trimestre_num
+
+	column trimestre
+		dataType: string
+		isNullable: false
+		lineageTag: 190f55f5-2923-4b92-afc1-1733a2c7cc65
+		sourceColumn: trimestre
+		sortByColumn: trimestre_num
+
+	column ano_trimestre
+		dataType: string
+		isNullable: false
+		lineageTag: 0870eb21-0911-4706-9354-17404cce1b99
+		sourceColumn: ano_trimestre
+
+	column mes
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: 766110be-490a-47fb-a742-93982eb2657b
+		summarizeBy: none
+		sourceColumn: mes
+
+	column nome_mes
+		dataType: string
+		isNullable: false
+		lineageTag: 7e6e2f40-407f-4e4e-b08b-96cc5a049354
+		sourceColumn: nome_mes
+		sortByColumn: mes
+
+	column nome_mes_abrev
+		dataType: string
+		isNullable: false
+		lineageTag: e847ba2a-c16c-4443-bf55-934ab3dc7316
+		sourceColumn: nome_mes_abrev
+		sortByColumn: mes
+
+	column ano_mes
+		dataType: string
+		isNullable: false
+		lineageTag: dece3e76-e5ba-4421-977d-815b4bc4943b
+		sourceColumn: ano_mes
+		sortByColumn: ano_mes_num
+
+	column ano_mes_num
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: 51f4f200-394b-4373-87bf-446b6b4168e9
+		summarizeBy: none
+		sourceColumn: ano_mes_num
+
+	column semana_iso
+		dataType: int64
+		isNullable: false
+		lineageTag: e7a479ea-3965-49e9-b79b-0157c4835b04
+		summarizeBy: none
+		sourceColumn: semana_iso
+
+	column inicio_semana
+		dataType: dateTime
+		isNullable: false
+		formatString: dd/MM/yyyy
+		lineageTag: 767fab00-b9cc-4b42-b3c9-dbd44d5dc0f9
+		summarizeBy: none
+		sourceColumn: inicio_semana
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_semana_num
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: b3616a82-a412-4c82-a942-cdac662e5bcd
+		summarizeBy: none
+		sourceColumn: dia_semana_num
+
+	column flag_dia_util
+		dataType: boolean
+		isNullable: false
+		lineageTag: ef9ddd3d-356a-444c-adad-e569b1e9679e
+		sourceColumn: flag_dia_util
+
+	partition dim_calendario = m
+		mode: import
+		source =
+				let
+				    Fonte = if ModoFonteDados = "LOCAL_PARQUET" then
+				        Parquet.Document(File.Contents(LocalParquetFolder & "\dim_calendario.parquet"))
+				    else
+				        let
+				            Catalogos = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = DatabricksCatalog, Database = null, EnableAutomaticProxyDiscovery = "enabled"]),
+				            Cat = Catalogos{[Name = DatabricksCatalog, Kind = "Database"]}[Data],
+				            Sch = Cat{[Name = DatabricksSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "dim_calendario", Kind = "Table"]}[Data]
+				        in
+				            Tbl
+				in
+				    Fonte
+

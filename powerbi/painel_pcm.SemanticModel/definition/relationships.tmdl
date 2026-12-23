@@ -1,0 +1,16 @@
+relationship rel_fato_om_dim_equipamento
+	fromColumn: fato_ordens_manutencao.sk_equipamento
+	toColumn: dim_equipamento.sk_equipamento
+
+relationship rel_fato_om_dim_calendario
+	fromColumn: fato_ordens_manutencao.data_abertura_date
+	toColumn: dim_calendario.data
+
+relationship rel_fato_custos_dim_equipamento
+	fromColumn: fato_custos_manutencao.sk_equipamento
+	toColumn: dim_equipamento.sk_equipamento
+
+relationship rel_fato_custos_dim_calendario
+	fromColumn: fato_custos_manutencao.data_abertura_date
+	toColumn: dim_calendario.data
+

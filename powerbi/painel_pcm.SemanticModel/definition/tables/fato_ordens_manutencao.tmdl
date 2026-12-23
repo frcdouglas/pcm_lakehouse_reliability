@@ -1,0 +1,194 @@
+/// Tabela Fato de Ordens de Manutenção, Paradas e Backlog (Camada Gold)
+table fato_ordens_manutencao
+	lineageTag: ed144cad-2915-41da-ae8d-e83cc08a945e
+
+	/// Identificador único da Ordem de Manutenção
+	column id_om
+		dataType: string
+		isNullable: false
+		lineageTag: b14291d2-a809-415d-88c3-3525cb9bb791
+		sourceColumn: id_om
+
+	column sk_equipamento
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: 44e9ec53-4de0-47fc-825d-babcdadde8d2
+		summarizeBy: none
+		sourceColumn: sk_equipamento
+
+	column tag_equipamento
+		dataType: string
+		isHidden
+		lineageTag: 631f01e3-1860-4d36-a427-4aab6be8891c
+		sourceColumn: tag_equipamento
+
+	column sk_data_abertura
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: 08a0f465-2c28-440c-892a-7166a636fb69
+		summarizeBy: none
+		sourceColumn: sk_data_abertura
+
+	column data_abertura_date
+		dataType: dateTime
+		isHidden
+		isNullable: false
+		formatString: dd/MM/yyyy
+		lineageTag: 12f891ee-45f2-4f95-af00-cb49aa0db5d2
+		summarizeBy: none
+		sourceColumn: data_abertura_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_abertura
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: 982c4bef-ed90-42f0-b202-b49ac339d863
+		sourceColumn: data_abertura
+
+	column data_programada
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 789bad43-2415-4eaf-b7ce-39e858adca14
+		summarizeBy: none
+		sourceColumn: data_programada
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_inicio
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: a580da48-a105-4ebe-a41b-313bf3baa728
+		sourceColumn: data_inicio
+
+	column data_encerramento
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: e78c520d-a6a1-49e5-945c-3998ec13a6c9
+		sourceColumn: data_encerramento
+
+	column tipo_manutencao
+		dataType: string
+		lineageTag: dca5a0bf-8ae3-44ae-80ca-31c1666768f5
+		sourceColumn: tipo_manutencao
+
+	column classe_manutencao
+		dataType: string
+		lineageTag: b4ce9e1e-c3c3-4eee-bf4a-2322ab84836d
+		sourceColumn: classe_manutencao
+
+	column prioridade
+		dataType: string
+		lineageTag: 7ebdce87-98a6-47af-85f7-76b367ed35a1
+		sourceColumn: prioridade
+
+	column status
+		dataType: string
+		lineageTag: 728166c1-d44e-4d72-98e3-038cf9da7d9c
+		sourceColumn: status
+
+	column tempo_parada_horas
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 53adb42b-56da-496d-9c7a-45095cb32531
+		summarizeBy: none
+		sourceColumn: tempo_parada_horas
+
+	column duracao_intervencao_horas
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 5b800ec7-709f-4930-ba5c-de0edc99a690
+		summarizeBy: none
+		sourceColumn: duracao_intervencao_horas
+
+	column horas_estimadas_hh
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: ce8c5261-9022-4a10-9627-1bdf5ab6c5d7
+		summarizeBy: none
+		sourceColumn: horas_estimadas_hh
+
+	column flag_concluida_no_prazo
+		dataType: boolean
+		lineageTag: 99932e67-ac3e-465a-928c-741030bdd9db
+		sourceColumn: flag_concluida_no_prazo
+
+	column flag_falha_corretiva
+		dataType: int64
+		isHidden
+		lineageTag: 79b0f0a4-7477-4259-baa9-3729399aa6c5
+		summarizeBy: none
+		sourceColumn: flag_falha_corretiva
+
+	column centro_custo
+		dataType: string
+		lineageTag: a9a6e233-5650-470e-ab7a-917da9f5c7a6
+		sourceColumn: centro_custo
+
+	column custo_mao_de_obra
+		dataType: double
+		formatString: R$ #,##0.00
+		lineageTag: 0c56c44c-d8f2-4949-b010-bd9a6b240c78
+		summarizeBy: sum
+		sourceColumn: custo_mao_de_obra
+
+		annotation SummarizationSetBy = Automatic
+
+	column custo_materiais_pecas
+		dataType: double
+		formatString: R$ #,##0.00
+		lineageTag: 33734a42-fbd0-4f8f-9421-51c918da7437
+		summarizeBy: sum
+		sourceColumn: custo_materiais_pecas
+
+		annotation SummarizationSetBy = Automatic
+
+	column custo_total
+		dataType: double
+		formatString: R$ #,##0.00
+		lineageTag: b093a758-3bc8-4011-b445-4c15b0c72676
+		summarizeBy: sum
+		sourceColumn: custo_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column codigo_modo_falha
+		dataType: string
+		lineageTag: a085d4b8-95c1-4b43-a4f4-2f58f42d3a00
+		sourceColumn: codigo_modo_falha
+
+	column descricao_modo_falha
+		dataType: string
+		lineageTag: e5310efe-2435-489f-9608-7f5d9c191f21
+		sourceColumn: descricao_modo_falha
+
+	column categoria_falha
+		dataType: string
+		lineageTag: 78b35ab1-8825-4c3d-a4b0-9df4870aca13
+		sourceColumn: categoria_falha
+
+	partition fato_ordens_manutencao = m
+		mode: import
+		source =
+				let
+				    Fonte = if ModoFonteDados = "LOCAL_PARQUET" then
+				        Parquet.Document(File.Contents(LocalParquetFolder & "\fato_ordens_manutencao.parquet"))
+				    else
+				        let
+				            Catalogos = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = DatabricksCatalog, Database = null, EnableAutomaticProxyDiscovery = "enabled"]),
+				            Cat = Catalogos{[Name = DatabricksCatalog, Kind = "Database"]}[Data],
+				            Sch = Cat{[Name = DatabricksSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "fato_ordens_manutencao", Kind = "Table"]}[Data]
+				        in
+				            Tbl
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

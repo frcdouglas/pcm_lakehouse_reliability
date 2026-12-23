@@ -1,0 +1,325 @@
+/// Tabela dedicada de Medidas DAX de Confiabilidade, PCM, Custos e Pareto
+table _Medidas_PCM
+	lineageTag: b81b57b0-d512-4f17-abfe-a68f40d44f37
+
+	/// Quantidade total de Ordens de Manutenção no contexto filtrado
+	measure 'Total OMs' = COUNTROWS ( fato_ordens_manutencao )
+		formatString: #,##0
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: acb0b88b-5884-42b3-9760-706c706297cd
+
+	/// Quantidade de falhas corretivas concluídas (base para MTBF e MTTR)
+	measure 'Nº Falhas Corretivas' =
+			CALCULATE (
+			    COUNTROWS ( fato_ordens_manutencao ),
+			    fato_ordens_manutencao[flag_falha_corretiva] = 1
+			)
+		formatString: #,##0
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: a745393e-3ba2-4675-be68-98d1c993f947
+
+	/// Soma total de horas de indisponibilidade/parada de equipamentos
+	measure 'Tempo Parada Total (h)' = COALESCE ( SUM ( fato_ordens_manutencao[tempo_parada_horas] ), 0 )
+		formatString: #,##0.00
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: e5f881f6-c8fd-4bf6-abb4-a70c018a998d
+
+	/// Soma de horas de parada causadas exclusivamente por quebras corretivas
+	measure 'Tempo Parada Corretiva (h)' =
+			COALESCE (
+			    CALCULATE (
+			        SUM ( fato_ordens_manutencao[tempo_parada_horas] ),
+			        fato_ordens_manutencao[tipo_manutencao] = "Corretiva"
+			    ),
+			    0
+			)
+		formatString: #,##0.00
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: b2b080de-88d2-42d4-98a3-778c52f84473
+
+	/// Horas totais disponíveis de projeto dos ativos no período selecionado
+	measure 'Horas Disponíveis (h)' =
+			VAR DiasNoPeriodo = COUNTROWS ( dim_calendario )
+			RETURN
+			    SUMX (
+			        dim_equipamento,
+			        dim_equipamento[horas_operacao_padrao_dia] * DiasNoPeriodo
+			    )
+		formatString: #,##0.0
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: 9e147539-f2ef-42e5-beb5-039bc6eda47f
+
+	/// Horas efetivas de operação descontando paradas corretivas
+	measure 'Horas Operadas (h)' =
+			VAR Disp = [Horas Disponíveis (h)]
+			VAR ParadaCorr = [Tempo Parada Corretiva (h)]
+			RETURN
+			    MAX ( 0, Disp - ParadaCorr )
+		formatString: #,##0.0
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: e29593ff-9432-4a40-a573-cf09fd43fdf7
+
+	/// Tempo Médio Entre Falhas (Mean Time Between Failures - NBR 5462)
+	measure 'MTBF (h)' =
+			VAR HorasOp = [Horas Operadas (h)]
+			VAR Falhas = COALESCE ( [Nº Falhas Corretivas], 0 )
+			RETURN
+			    IF (
+			        Falhas = 0,
+			        HorasOp,
+			        DIVIDE ( HorasOp, Falhas, 0 )
+			    )
+		formatString: #,##0.00
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: ff5ca5cf-12f6-45a4-9245-1093e2f23556
+
+	/// Tempo Médio Para Reparo (Mean Time To Repair - NBR 5462)
+	measure 'MTTR (h)' =
+			DIVIDE (
+			    [Tempo Parada Corretiva (h)],
+			    [Nº Falhas Corretivas],
+			    0
+			)
+		formatString: #,##0.00
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: 95098331-fdd1-4f44-8eba-36fbff94278f
+
+	/// Disponibilidade Física Inerente (%) = MTBF / (MTBF + MTTR)
+	measure 'Disponibilidade Física %' =
+			VAR _MTBF = [MTBF (h)]
+			VAR _MTTR = [MTTR (h)]
+			RETURN
+			    DIVIDE ( _MTBF, _MTBF + _MTTR, 0 )
+		formatString: 0.00%
+		displayFolder: 01. Confiabilidade (NBR 5462)
+		lineageTag: 381448a0-2cd5-46c9-9f41-58a7210f6554
+
+	/// Quantidade de Ordens Preventivas e Preditivas
+	measure 'OMs Planejadas' =
+			CALCULATE (
+			    COUNTROWS ( fato_ordens_manutencao ),
+			    fato_ordens_manutencao[classe_manutencao] = "Planejada"
+			)
+		formatString: #,##0
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: 45859654-02d5-4caf-bebf-58a4193f4669
+
+	/// Quantidade de Ordens Corretivas (Não Planejadas)
+	measure 'OMs Corretivas' =
+			CALCULATE (
+			    COUNTROWS ( fato_ordens_manutencao ),
+			    fato_ordens_manutencao[tipo_manutencao] = "Corretiva"
+			)
+		formatString: #,##0
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: a7fc61f1-c8ac-4212-aee7-8083a49310e2
+
+	/// Proporção de manutenções planejadas (Preventiva + Preditiva) frente ao total
+	measure '% Manutenção Planejada' = DIVIDE ( [OMs Planejadas], [Total OMs], 0 )
+		formatString: 0.0%
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: 1bb0ae81-7a7c-4e40-89a9-11ebc0fcd691
+
+	/// Proporção de manutenções corretivas frente ao total
+	measure '% Manutenção Corretiva' = DIVIDE ( [OMs Corretivas], [Total OMs], 0 )
+		formatString: 0.0%
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: f1f3522b-84d0-4356-b1df-b646f2918375
+
+	/// Quantidade de OMs atualmente em Backlog ou Em Execução
+	measure 'OMs em Carteira Aberta' =
+			CALCULATE (
+			    COUNTROWS ( fato_ordens_manutencao ),
+			    fato_ordens_manutencao[status] IN { "Backlog", "Em Execução" }
+			)
+		formatString: #,##0
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: 7396620e-cd0a-4563-9c31-2b20dcc13fac
+
+	/// Soma de Homem-Hora (HH) estimado nas ordens abertas (Backlog + Em Execução)
+	measure 'Horas HH em Aberto' =
+			COALESCE (
+			    CALCULATE (
+			        SUM ( fato_ordens_manutencao[horas_estimadas_hh] ),
+			        fato_ordens_manutencao[status] IN { "Backlog", "Em Execução" }
+			    ),
+			    0
+			)
+		formatString: #,##0.0
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: de8d4a64-6f95-4276-bfaf-6667c66c0bcf
+
+	/// Capacidade instalada semanal da equipe (320 HH/semana por planta ativa no contexto)
+	measure 'Capacidade Semanal Equipe (HH)' =
+			VAR PlantasAtivas = DISTINCTCOUNT ( dim_equipamento[area_planta] )
+			RETURN
+			    MAX ( 1, PlantasAtivas ) * 320
+		formatString: #,##0.0
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: 4bca5591-0803-4987-b664-35af725662f3
+
+	/// Backlog de manutenção expresso em semanas equivalentes de capacidade da equipe
+	measure 'Backlog (Semanas)' =
+			DIVIDE (
+			    [Horas HH em Aberto],
+			    [Capacidade Semanal Equipe (HH)],
+			    0
+			)
+		formatString: 0.00
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: ad36e744-29a7-49a7-9a1e-22b2d546698f
+
+	/// Limite inferior ideal do Backlog segundo boas práticas de PCM (2 semanas)
+	measure 'Meta Backlog Mín (Semanas)' = 2.0
+		formatString: 0.0
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: dd0d4ed1-c149-4085-b385-1b3719d32ec0
+
+	/// Limite superior de alerta do Backlog segundo boas práticas de PCM (4 semanas)
+	measure 'Meta Backlog Máx (Semanas)' = 4.0
+		formatString: 0.0
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: 0712cebf-f1a0-4b07-9826-186da8f417e9
+
+	/// Percentual de OMs preventivas encerradas dentro da data programada
+	measure 'Aderência à Preventiva %' =
+			VAR PrevConcluidas =
+			    CALCULATE (
+			        COUNTROWS ( fato_ordens_manutencao ),
+			        fato_ordens_manutencao[tipo_manutencao] = "Preventiva",
+			        fato_ordens_manutencao[status] = "Concluída"
+			    )
+			VAR PrevNoPrazo =
+			    CALCULATE (
+			        COUNTROWS ( fato_ordens_manutencao ),
+			        fato_ordens_manutencao[tipo_manutencao] = "Preventiva",
+			        fato_ordens_manutencao[status] = "Concluída",
+			        fato_ordens_manutencao[flag_concluida_no_prazo] = TRUE ()
+			    )
+			RETURN
+			    DIVIDE ( PrevNoPrazo, PrevConcluidas, 0 )
+		formatString: 0.0%
+		displayFolder: 02. Planejamento e Backlog (PCM)
+		lineageTag: 812dadd5-3e41-4ad6-9cb7-246286625346
+
+	/// Custo total apontado de mão de obra interna/terceirizada
+	measure 'Custo Mão de Obra (R$)' = COALESCE ( SUM ( fato_custos_manutencao[custo_mao_de_obra] ), 0 )
+		formatString: R$ #,##0.00
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: f6a548c8-a35f-4718-9302-912f916c76c8
+
+	/// Custo total apontado de materiais e peças de reposição
+	measure 'Custo Materiais e Peças (R$)' = COALESCE ( SUM ( fato_custos_manutencao[custo_materiais_pecas] ), 0 )
+		formatString: R$ #,##0.00
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: b151ae31-7a91-41b1-aed1-bae1b4df6e10
+
+	/// Custo total de manutenção (Mão de Obra + Materiais/Peças)
+	measure 'Custo Total Manutenção (R$)' = COALESCE ( SUM ( fato_custos_manutencao[custo_total] ), 0 )
+		formatString: R$ #,##0.00
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: fc0c63ec-80ea-4561-920f-29d4e59e8e61
+
+	/// Custo total no mês imediatamente anterior (DATEADD -1 MONTH)
+	measure 'Custo Mês Anterior (R$)' =
+			CALCULATE (
+			    [Custo Total Manutenção (R$)],
+			    DATEADD ( dim_calendario[data], -1, MONTH )
+			)
+		formatString: R$ #,##0.00
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: 19d43c81-1388-46a4-8bbe-c22defd553e1
+
+	/// Variação percentual Month-over-Month (MoM) do Custo de Manutenção
+	measure 'Custo Variação MoM %' =
+			VAR Atual = [Custo Total Manutenção (R$)]
+			VAR Anterior = [Custo Mês Anterior (R$)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Anterior ) && Anterior > 0,
+			        DIVIDE ( Atual - Anterior, Anterior )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: 6b860038-65f5-4fab-958b-ddd0e2bbde1b
+
+	/// Custo total no mesmo período do ano anterior (SAMEPERIODLASTYEAR)
+	measure 'Custo Ano Anterior (R$)' =
+			CALCULATE (
+			    [Custo Total Manutenção (R$)],
+			    SAMEPERIODLASTYEAR ( dim_calendario[data] )
+			)
+		formatString: R$ #,##0.00
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: 79074669-ff7f-4e50-ba6b-717fa32878f4
+
+	/// Variação percentual Year-over-Year (YoY) do Custo de Manutenção
+	measure 'Custo Variação YoY %' =
+			VAR Atual = [Custo Total Manutenção (R$)]
+			VAR AnoAnt = [Custo Ano Anterior (R$)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( AnoAnt ) && AnoAnt > 0,
+			        DIVIDE ( Atual - AnoAnt, AnoAnt )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: d13c3e0c-2a1d-4377-8a4b-b4430e1513ba
+
+	/// Ticket médio de custo por Ordem de Manutenção
+	measure 'Custo Médio por OM (R$)' = DIVIDE ( [Custo Total Manutenção (R$)], [Total OMs], 0 )
+		formatString: R$ #,##0.00
+		displayFolder: 03. Custos e Time Intelligence
+		lineageTag: 3d3bf1d5-6eed-4d93-869d-7bf82e1ec2da
+
+	/// Curva acumulada (%) do tempo de parada corretiva por modo de falha (Pareto 80/20)
+	measure 'Parada Corretiva Acumulada Pareto %' =
+			VAR ParadaAtual = [Tempo Parada Corretiva (h)]
+			VAR TabelaModos =
+			    FILTER (
+			        ALLSELECTED ( fato_ordens_manutencao[descricao_modo_falha] ),
+			        fato_ordens_manutencao[descricao_modo_falha] <> "Manutenção Preventiva Programada"
+			            && fato_ordens_manutencao[descricao_modo_falha] <> "Intervenção Preditiva / Monitoramento"
+			            && fato_ordens_manutencao[descricao_modo_falha] <> "Em Carteira / Sem Apontamento"
+			    )
+			VAR TotalParadaContexto =
+			    CALCULATE ( [Tempo Parada Corretiva (h)], TabelaModos )
+			VAR Acumulado =
+			    SUMX (
+			        FILTER (
+			            TabelaModos,
+			            [Tempo Parada Corretiva (h)] >= ParadaAtual
+			        ),
+			        [Tempo Parada Corretiva (h)]
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ParadaAtual ) && TotalParadaContexto > 0,
+			        DIVIDE ( Acumulado, TotalParadaContexto )
+			    )
+		formatString: 0.0%
+		displayFolder: 04. Pareto e Análise de Falhas
+		lineageTag: 1ca1954b-20aa-4cad-b82e-03b9e93ae022
+
+	/// Linha de referência constante de 80% para o gráfico de Pareto FMEA
+	measure 'Linha Corte Pareto 80%' = 0.80
+		formatString: 0%
+		displayFolder: 04. Pareto e Análise de Falhas
+		lineageTag: 784413b5-3a73-4769-81e6-2f8d5fb22516
+
+	column Ordem
+		dataType: int64
+		isHidden
+		isNullable: false
+		lineageTag: 5658bb9a-e88f-4db4-9e9a-4a3cd5a91887
+		summarizeBy: none
+		sourceColumn: Ordem
+
+	partition _Medidas_PCM = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [Ordem = Int64.Type], {{1}})
+				in
+				    Fonte
+

@@ -1,0 +1,97 @@
+/// Dimensão de Ativos e Equipamentos Industriais (Camada Gold)
+table dim_equipamento
+	lineageTag: 0f385bcf-d7da-4c57-9112-dfaf3f53092c
+
+	/// Chave substituta (Surrogate Key) do equipamento
+	column sk_equipamento
+		dataType: int64
+		isHidden
+		isKey
+		isNullable: false
+		lineageTag: 6ad9d83b-7b1e-4432-a305-cb2a694d020d
+		summarizeBy: none
+		sourceColumn: sk_equipamento
+
+	/// Tag operacional única do equipamento (ex.: BOM-001)
+	column tag_equipamento
+		dataType: string
+		isNullable: false
+		lineageTag: 6a78a11b-bb93-4a81-bd90-ddaa7b6e6db1
+		sourceColumn: tag_equipamento
+
+	/// Descrição técnica do ativo industrial
+	column descricao
+		dataType: string
+		lineageTag: c50b4a0e-97ab-47da-bf62-ab2d3133202a
+		sourceColumn: descricao
+
+	/// Família de equipamento (Bomba, Motor, Compressor, Esteira)
+	column familia
+		dataType: string
+		lineageTag: 09f8a336-0f57-485a-a325-282c65c8b7b3
+		sourceColumn: familia
+
+	/// Classificação ABC de criticidade operacional
+	column criticidade
+		dataType: string
+		lineageTag: 1d399768-f583-4fbc-95e6-6afda9723452
+		sourceColumn: criticidade
+		sortByColumn: ordem_criticidade
+
+	/// Coluna auxiliar numérica para ordenação A -> B -> C
+	column ordem_criticidade
+		dataType: int64
+		isHidden
+		lineageTag: 14316385-15ed-429b-ad56-5bc69f41f2a4
+		summarizeBy: none
+		sourceColumn: ordem_criticidade
+
+	/// Planta / Área operacional (usada também no filtro de RLS)
+	column area_planta
+		dataType: string
+		lineageTag: 697bef98-83c7-4f88-9158-7f2228bb62d2
+		sourceColumn: area_planta
+
+	/// Fabricante OEM do equipamento
+	column fabricante
+		dataType: string
+		lineageTag: 5cb83585-2c31-417c-978e-d8deef9ddb02
+		sourceColumn: fabricante
+
+	/// Data de instalação do ativo na planta
+	column data_instalacao
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 4e7b10ad-f9a2-44b9-b0ac-b6142230e90f
+		summarizeBy: none
+		sourceColumn: data_instalacao
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Regime diário padrão de operação em horas
+	column horas_operacao_padrao_dia
+		dataType: double
+		formatString: 0.0
+		lineageTag: 87e55b97-9570-46e6-b4c4-3ffe2c981195
+		summarizeBy: none
+		sourceColumn: horas_operacao_padrao_dia
+
+	partition dim_equipamento = m
+		mode: import
+		source =
+				let
+				    Fonte = if ModoFonteDados = "LOCAL_PARQUET" then
+				        Parquet.Document(File.Contents(LocalParquetFolder & "\dim_equipamento.parquet"))
+				    else
+				        let
+				            Catalogos = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = DatabricksCatalog, Database = null, EnableAutomaticProxyDiscovery = "enabled"]),
+				            Cat = Catalogos{[Name = DatabricksCatalog, Kind = "Database"]}[Data],
+				            Sch = Cat{[Name = DatabricksSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "dim_equipamento", Kind = "Table"]}[Data]
+				        in
+				            Tbl
+				in
+				    Fonte
+

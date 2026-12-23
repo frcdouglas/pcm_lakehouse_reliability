@@ -1,0 +1,8 @@
+/// Acesso restrito aos ativos e ordens da Planta Sul - Beneficiamento
+role Gerente_Planta_Sul
+	modelPermission: read
+
+	tablePermission dim_equipamento = [area_planta] = "Planta Sul - Beneficiamento"
+
+	annotation PBI_Id = 61a860e33f704b2fa257e43c80a7a9f9
+

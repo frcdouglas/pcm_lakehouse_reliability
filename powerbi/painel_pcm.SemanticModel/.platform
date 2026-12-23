@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "painel_pcm"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b2428f4c-e2d4-483f-bc79-a82ad58819de"
+  }
+}

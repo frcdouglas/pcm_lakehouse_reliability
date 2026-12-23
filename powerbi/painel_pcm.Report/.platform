@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "painel_pcm"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ebccbf2f-6e73-4696-b3f1-8ca52f300b91"
+  }
+}

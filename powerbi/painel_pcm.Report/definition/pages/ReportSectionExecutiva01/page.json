@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "ReportSectionExecutiva01",
+  "displayName": "1. Visão Executiva e Confiabilidade",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

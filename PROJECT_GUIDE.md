@@ -207,8 +207,8 @@ Use esta seção para marcar o avanço das entregas:
 - [x] **Fase 2:** Script `generate_mock_data.py` gerando CSV/JSON com padrão Pareto + sujeira controlada
 - [x] **Fase 3:** Scripts Databricks Bronze (`01_ingest_bronze`), Silver (`02_transform_silver.sql`) e Gold (`03_model_gold.sql`)
 - [x] **Fase 4:** Testes unitários (`pytest`), workflows GitHub Actions (`ci_validation.yml`, `cd_deploy.yml`) e `databricks.yml`
-- [ ] **Fase 5:** Projeto Power BI (`.pbip`), modelo Star Schema, medidas DAX, 3 páginas de dashboard e documentação Service/RLS
-- [ ] **Fase 6:** `README.md` executivo finalizado com diagramas, decisões técnicas e resultados simulados
+- [x] **Fase 5:** Projeto Power BI (`.pbip`), modelo Star Schema, medidas DAX, 3 páginas de dashboard e documentação Service/RLS
+- [x] **Fase 6:** `README.md` executivo finalizado com diagramas, decisões técnicas e resultados simulados
 
 ---
 

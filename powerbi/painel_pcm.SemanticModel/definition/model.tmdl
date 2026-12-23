@@ -1,0 +1,25 @@
+/// Modelo Semântico Star Schema - Plataforma Integrada de Confiabilidade e Planejamento de Manutenção (PCM)
+model painel_pcm
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["dim_equipamento","dim_calendario","fato_ordens_manutencao","fato_custos_manutencao","_Medidas_PCM","ModoFonteDados","DatabricksHost","DatabricksHttpPath","DatabricksCatalog","DatabricksSchema","LocalParquetFolder"]
+
+ref table dim_equipamento
+ref table dim_calendario
+ref table fato_ordens_manutencao
+ref table fato_custos_manutencao
+ref table _Medidas_PCM
+
+ref role Gerente_Planta_Norte
+ref role Gerente_Planta_Sul
+ref role Gerente_Utilidades
+

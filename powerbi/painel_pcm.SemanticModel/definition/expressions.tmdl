@@ -1,0 +1,36 @@
+/// Alterna entre leitura direta do SQL Warehouse ('DATABRICKS') ou contingência offline ('LOCAL_PARQUET')
+expression ModoFonteDados = "DATABRICKS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 439757f4-8047-410c-a7f8-cb075b1fa8ec
+
+	annotation PBI_ResultType = Text
+
+/// Server Hostname do SQL Warehouse no Databricks Free Edition
+expression DatabricksHost = "dbc-34a2ee01-3d4b.cloud.databricks.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 39293e4e-16fc-4c13-9e97-c77a5cfdb156
+
+	annotation PBI_ResultType = Text
+
+/// HTTP Path do Serverless Starter Warehouse no Databricks
+expression DatabricksHttpPath = "/sql/1.0/warehouses/dcfade4b26faf88d" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5fac90e6-33a0-4df6-bf26-41112a86d9d1
+
+	annotation PBI_ResultType = Text
+
+/// Catálogo Unity Catalog no Databricks
+expression DatabricksCatalog = "workspace" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: de1b2aa6-e21d-48ba-8307-6be52222cc8f
+
+	annotation PBI_ResultType = Text
+
+/// Schema da camada Gold no Unity Catalog
+expression DatabricksSchema = "gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ef8f4840-2129-425c-9187-d4862fe5ea2c
+
+	annotation PBI_ResultType = Text
+
+/// Caminho local de contingência dos arquivos Parquet da camada Gold
+expression LocalParquetFolder = "C:\PROJETOS PYTHON\pcm-lakehouse-reliability\data\gold_parquet" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2d6ce96a-04c5-4297-8758-14358f25d353
+
+	annotation PBI_ResultType = Text
+
